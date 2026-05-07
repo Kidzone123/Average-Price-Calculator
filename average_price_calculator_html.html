@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kalkulator Average Price Saham</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: Arial, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      background: #f4f6f8;
+      color: #1f2937;
+      padding: 24px;
+    }
+
+    .container {
+      max-width: 820px;
+      margin: 0 auto;
+      background: #ffffff;
+      border-radius: 16px;
+      padding: 28px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.08);
+    }
+
+    h1 {
+      margin-top: 0;
+      font-size: 26px;
+      color: #111827;
+    }
+
+    .subtitle {
+      margin-bottom: 10px;
+      color: #6b7280;
+      line-height: 1.6;
+    }
+
+    .credit {
+      margin: 0 0 24px;
+      font-size: 13px;
+      font-weight: 700;
+      color: #2563eb;
+    }
+
+    .mode-box {
+      margin-bottom: 22px;
+      padding: 16px;
+      background: #f9fafb;
+      border: 1px solid #e5e7eb;
+      border-radius: 14px;
+    }
+
+    .mode-title {
+      margin: 0 0 12px;
+      font-weight: 700;
+      color: #111827;
+    }
+
+    .radio-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+
+    .radio-option {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 12px;
+      border: 1px solid #d1d5db;
+      border-radius: 10px;
+      background: white;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .radio-option input {
+      width: auto;
+      padding: 0;
+      box-shadow: none;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 18px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    label {
+      font-weight: 600;
+      font-size: 14px;
+    }
+
+    input {
+      padding: 13px 14px;
+      border: 1px solid #d1d5db;
+      border-radius: 10px;
+      font-size: 15px;
+      outline: none;
+    }
+
+    input:focus {
+      border-color: #2563eb;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+
+    .helper {
+      color: #6b7280;
+      font-size: 12px;
+      line-height: 1.45;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    .button-row {
+      display: flex;
+      gap: 12px;
+      margin-top: 24px;
+    }
+
+    button {
+      border: none;
+      border-radius: 10px;
+      padding: 13px 18px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .primary {
+      background: #2563eb;
+      color: white;
+    }
+
+    .secondary {
+      background: #e5e7eb;
+      color: #111827;
+    }
+
+    .result {
+      margin-top: 28px;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+    }
+
+    .card {
+      background: #f9fafb;
+      border: 1px solid #e5e7eb;
+      border-radius: 14px;
+      padding: 18px;
+    }
+
+    .card span {
+      display: block;
+      color: #6b7280;
+      font-size: 13px;
+      margin-bottom: 8px;
+    }
+
+    .card strong {
+      font-size: 22px;
+      color: #111827;
+    }
+
+    .highlight {
+      background: #eff6ff;
+      border-color: #bfdbfe;
+    }
+
+    .note {
+      margin-top: 22px;
+      padding: 14px;
+      background: #fff7ed;
+      border: 1px solid #fed7aa;
+      border-radius: 12px;
+      color: #7c2d12;
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    @media (max-width: 640px) {
+      .grid,
+      .result {
+        grid-template-columns: 1fr;
+      }
+
+      .button-row,
+      .radio-row {
+        flex-direction: column;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Kalkulator Average Price Saham</h1>
+    <p class="subtitle">
+      Gunakan kalkulator ini untuk menghitung harga rata-rata baru setelah melakukan averaging down atau averaging up. Standar BEI: 1 lot = 100 lembar saham.
+    </p>
+
+    <p class="credit">Made by Naufal Akbar dan Hafidh Hidayatullah</p>
+
+    <div class="mode-box">
+      <p class="mode-title">Mode Pembelian Tambahan</p>
+      <div class="radio-row">
+        <label class="radio-option">
+          <input type="radio" name="buyMode" value="lot" checked onchange="toggleBuyMode()" />
+          Berdasarkan Lot
+        </label>
+        <label class="radio-option">
+          <input type="radio" name="buyMode" value="nominal" onchange="toggleBuyMode()" />
+          Berdasarkan Nominal Dana
+        </label>
+      </div>
+    </div>
+
+    <div class="grid">
+      <div class="form-group">
+        <label for="oldLot">Lot Lama</label>
+        <input type="number" id="oldLot" placeholder="Contoh: 50" min="0" />
+      </div>
+
+      <div class="form-group">
+        <label for="oldPrice">Harga Lama per Saham</label>
+        <input type="number" id="oldPrice" placeholder="Contoh: 320" min="0" />
+      </div>
+
+      <div class="form-group" id="newLotGroup">
+        <label for="newLot">Lot Beli Baru</label>
+        <input type="number" id="newLot" placeholder="Contoh: 30" min="0" />
+        <div class="helper">Dipakai jika mode pembelian berdasarkan lot.</div>
+      </div>
+
+      <div class="form-group hidden" id="newNominalGroup">
+        <label for="newNominal">Nominal Dana Tambahan</label>
+        <input type="number" id="newNominal" placeholder="Contoh: 1000000" min="0" />
+        <div class="helper">Sistem akan menghitung lot maksimal berdasarkan harga baru dan fee beli.</div>
+      </div>
+
+      <div class="form-group">
+        <label for="newPrice">Harga Beli Baru per Saham</label>
+        <input type="number" id="newPrice" placeholder="Contoh: 290" min="0" />
+      </div>
+
+      <div class="form-group">
+        <label for="buyFee">Fee Beli (%)</label>
+        <input type="number" id="buyFee" placeholder="Contoh: 0.15" min="0" step="0.01" value="0.15" />
+      </div>
+
+      <div class="form-group">
+        <label for="targetPrice">Target Jual per Saham, Opsional</label>
+        <input type="number" id="targetPrice" placeholder="Contoh: 340" min="0" />
+      </div>
+    </div>
+
+    <div class="button-row">
+      <button class="primary" onclick="calculateAverage()">Hitung Average Baru</button>
+      <button class="secondary" onclick="resetForm()">Reset</button>
+    </div>
+
+    <div class="result">
+      <div class="card highlight">
+        <span>Average Price Baru</span>
+        <strong id="avgPrice">Rp0</strong>
+      </div>
+
+      <div class="card">
+        <span>Total Lot</span>
+        <strong id="totalLot">0 lot</strong>
+      </div>
+
+      <div class="card">
+        <span>Total Saham</span>
+        <strong id="totalShares">0 lembar</strong>
+      </div>
+
+      <div class="card">
+        <span>Total Modal Setelah Fee</span>
+        <strong id="totalCapital">Rp0</strong>
+      </div>
+
+      <div class="card">
+        <span>Modal Tambahan Terpakai</span>
+        <strong id="additionalCapital">Rp0</strong>
+      </div>
+
+      <div class="card">
+        <span>Sisa Dana Jika Mode Nominal</span>
+        <strong id="remainingCash">Rp0</strong>
+      </div>
+
+      <div class="card">
+        <span>Estimasi Profit/Loss di Target</span>
+        <strong id="profitLoss">Rp0</strong>
+      </div>
+    </div>
+
+    <div class="note">
+      Catatan: hasil ini bersifat estimasi. Perhitungan menggunakan asumsi 1 lot = 100 saham dan fee beli dimasukkan ke modal. Pajak jual serta fee jual belum dimasukkan kecuali Anda menambahkannya sendiri pada model.
+    </div>
+  </div>
+
+  <script>
+    function formatRupiah(value) {
+      return new Intl.NumberFormat('id-ID', {
+        style: 'currency',
+        currency: 'IDR',
+        minimumFractionDigits: 0,
+        maximumFractionDigits: 0
+      }).format(value);
+    }
+
+    function getNumber(id) {
+      return parseFloat(document.getElementById(id).value) || 0;
+    }
+
+    function getBuyMode() {
+      return document.querySelector('input[name="buyMode"]:checked').value;
+    }
+
+    function toggleBuyMode() {
+      const mode = getBuyMode();
+      document.getElementById('newLotGroup').classList.toggle('hidden', mode !== 'lot');
+      document.getElementById('newNominalGroup').classList.toggle('hidden', mode !== 'nominal');
+    }
+
+    function calculateAverage() {
+      const oldLot = getNumber('oldLot');
+      const oldPrice = getNumber('oldPrice');
+      const newPrice = getNumber('newPrice');
+      const buyFeePercent = getNumber('buyFee');
+      const targetPrice = getNumber('targetPrice');
+      const buyMode = getBuyMode();
+
+      const lotSize = 100;
+      const feeMultiplier = 1 + (buyFeePercent / 100);
+
+      const oldShares = oldLot * lotSize;
+      const oldCapital = oldShares * oldPrice;
+
+      let newLot = 0;
+      let newShares = 0;
+      let newCapitalBeforeFee = 0;
+      let newCapitalAfterFee = 0;
+      let remainingCash = 0;
+
+      if (buyMode === 'lot') {
+        newLot = getNumber('newLot');
+        newShares = newLot * lotSize;
+        newCapitalBeforeFee = newShares * newPrice;
+        newCapitalAfterFee = newCapitalBeforeFee * feeMultiplier;
+        remainingCash = 0;
+      } else {
+        const nominal = getNumber('newNominal');
+        const costPerLotAfterFee = newPrice * lotSize * feeMultiplier;
+        newLot = costPerLotAfterFee > 0 ? Math.floor(nominal / costPerLotAfterFee) : 0;
+        newShares = newLot * lotSize;
+        newCapitalBeforeFee = newShares * newPrice;
+        newCapitalAfterFee = newCapitalBeforeFee * feeMultiplier;
+        remainingCash = nominal - newCapitalAfterFee;
+      }
+
+      const totalShares = oldShares + newShares;
+      const totalLot = oldLot + newLot;
+      const totalCapital = oldCapital + newCapitalAfterFee;
+      const avgPrice = totalShares > 0 ? totalCapital / totalShares : 0;
+      const targetValue = targetPrice * totalShares;
+      const profitLoss = targetPrice > 0 ? targetValue - totalCapital : 0;
+
+      document.getElementById('avgPrice').textContent = formatRupiah(avgPrice);
+      document.getElementById('totalLot').textContent = `${totalLot.toLocaleString('id-ID')} lot`;
+      document.getElementById('totalShares').textContent = `${totalShares.toLocaleString('id-ID')} lembar`;
+      document.getElementById('totalCapital').textContent = formatRupiah(totalCapital);
+      document.getElementById('additionalCapital').textContent = formatRupiah(newCapitalAfterFee);
+      document.getElementById('remainingCash').textContent = formatRupiah(Math.max(remainingCash, 0));
+      document.getElementById('profitLoss').textContent = formatRupiah(profitLoss);
+    }
+
+    function resetForm() {
+      const fields = ['oldLot', 'oldPrice', 'newLot', 'newNominal', 'newPrice', 'targetPrice'];
+      fields.forEach(id => document.getElementById(id).value = '');
+      document.getElementById('buyFee').value = '0.15';
+      document.querySelector('input[name="buyMode"][value="lot"]').checked = true;
+      toggleBuyMode();
+
+      document.getElementById('avgPrice').textContent = 'Rp0';
+      document.getElementById('totalLot').textContent = '0 lot';
+      document.getElementById('totalShares').textContent = '0 lembar';
+      document.getElementById('totalCapital').textContent = 'Rp0';
+      document.getElementById('additionalCapital').textContent = 'Rp0';
+      document.getElementById('remainingCash').textContent = 'Rp0';
+      document.getElementById('profitLoss').textContent = 'Rp0';
+    }
+  </script>
+</body>
+</html>
